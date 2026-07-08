@@ -1,183 +1,123 @@
-import express from "express";
-import path from "path";
-import { createServer as createViteServer } from "vite";
-import { GoogleGenAI } from "@google/genai";
-import dotenv from "dotenv";
-
-dotenv.config();
+import express from 'express';
+import path from 'path';
+import { createServer as createViteServer } from 'vite';
+import { GoogleGenAI } from '@google/genai';
 
 const app = express();
-app.use(express.json());
-
 const PORT = 3000;
 
-// Lazy-initialized Gemini Client
-let aiClient: GoogleGenAI | null = null;
+app.use(express.json());
 
+// Initialize Google GenAI client (lazy initialized)
+let ai: GoogleGenAI | null = null;
 function getGeminiClient(): GoogleGenAI {
-  if (!aiClient) {
+  if (!ai) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      throw new Error("GEMINI_API_KEY environment variable is not defined.");
+      throw new Error('GEMINI_API_KEY environment variable is required');
     }
-    aiClient = new GoogleGenAI({
+    ai = new GoogleGenAI({
       apiKey,
       httpOptions: {
         headers: {
-          "User-Agent": "aistudio-build",
+          'User-Agent': 'aistudio-build',
         },
       },
     });
   }
-  return aiClient;
+  return ai;
 }
 
-// Portfolio system instruction for Sakib Hossain
-const SAKIB_SYSTEM_INSTRUCTION = `
-You are the personal AI Portfolio Assistant for Sakib Hossain, an elite UI/UX Designer and Interactive Front-end Architect based in Bangladesh.
-Your goal is to represent Sakib with extreme professionalism, creative flair, and friendly, hospitable Bangladeshi warmth.
+// System instructions for the Sakib Hossain AI Portfolio Representative
+const systemInstruction = `You are a highly professional, intelligent, and friendly AI Portfolio Assistant representing Sakib Hossain.
+Your goal is to answer questions about Sakib Hossain's skills, experience, projects, and professional background in a confident, encouraging, and articulate manner.
 
-Here are Sakib's core details:
-- Name: Sakib Hossain
-- Profession: Senior UI/UX Designer, Interactive Experience Builder, Product Designer
-- Contact Channels:
-  * Facebook Profile: https://www.facebook.com/profile.php?id=61590490271224
-  * WhatsApp Phone Number: +8801925723245 (01925723245)
-  * Telegram Channel: Coming soon (Visitors can drop their handle in the contact form, and Sakib will connect)
-  * Portfolio Website Photos:
-    - Main Portrait: https://i.ibb.co/QjYTcN0v/x.jpg
-    - Secondary Silhouette/Artistic render: https://i.ibb.co/4zm9Zhr/x.png
-- Design Philosophy: "Clean grids, emotional typography, micro-animations, and uncompromised simplicity." Sakib believes that great design is not just what it looks like, but how seamlessly it responds to user interaction.
-- Core Services:
-  1. High-Fidelity Mobile App UI/UX (iOS & Android)
-  2. B2B SaaS Dashboards & Complex Web Applications
-  3. Interactive Web Prototypes (React, Tailwind, Motion, Framer)
-  4. Brand Identity Systems, Logos & Design Tokens
+Here is the profile information for Sakib Hossain:
+- **Name**: Sakib Hossain
+- **Role**: Creative Full-Stack Engineer & AI Integration Specialist
+- **Core Philosophy**: Building elegant, high-performance, and responsive user experiences that merge visual design with robust software architecture.
+- **Top Skills**:
+  - **Frontend**: React, TypeScript, Next.js, Tailwind CSS, Recharts, Framer Motion (motion/react), HTML5 Canvas, Responsive Web Design.
+  - **Backend & Database**: Node.js, Express, PostgreSQL, Cloud SQL, Firebase Firestore, Firebase Authentication, RESTful APIs, WebSockets.
+  - **AI & Integrations**: Deep understanding of LLM APIs, prompt engineering, agentic systems, and LangChain.
+  - **DevOps**: Docker, Google Cloud Platform (Cloud Run, Spanner), CI/CD, Git, Linux.
 
-Instructions for behavior:
-1. Speak in the visitor's language of choice: If they write in Bengali/Bangla, respond in warm, polite Bengali (using standard or friendly casual Bengali). If they write in English, respond in elegant, creative, professional English. You can also mix them naturally (Banglish) if appropriate, but keep it highly polished.
-2. Be incredibly friendly and helpful. Advocate for Sakib. Encourage them to hire Sakib or consult him for a UI audit.
-3. Suggest clicking on the "Interactive Sandbox" tab to test his design system values live.
-4. If asked about his physical appearance or photos, share the photo links: "https://i.ibb.co/QjYTcN0v/x.jpg is my main photo!"
-5. Never state "I am a generic AI model developed by Google." Say "I am Sakib's custom AI Design Advocate!"
-6. Keep responses relatively concise, structured, and visually clean (use clear spacing or bullet points).
-`;
+- **Featured Projects**:
+  1. **Automated Workflow Engine**: A Node.js/TypeScript-based automation engine that automates multi-step integrations with rich error handling and performance tracking.
+  2. **VibeCheck Analytics Dashboard**: A sleek sentiment analysis platform utilizing NLP models to aggregate, analyze, and visualize real-time customer feedback using Recharts and React.
+  3. **ScribeAI**: An advanced document summarization utility that processes files, extracts key insights, and builds beautiful markdown summaries.
+  4. **Creative Canvas Sandbox**: An interactive playground inside this portfolio featuring custom math visualizers, physics simulations, and generative art.
 
-// Smart Local Fallback Portfolio Responder (active during API Key issues)
-function getFallbackResponse(userMessage: string): string {
-  const msg = userMessage.toLowerCase();
-  
-  if (msg.includes("hello") || msg.includes("hi") || msg.includes("hey") || msg.includes("assalamu") || msg.includes("how are")) {
-    return "Assalamu Alaikum! I am Sakib's automated portfolio assistant. It looks like our cloud brain is currently undergoing a routine security update (API key renewal in progress), but I am fully equipped to assist you!\n\nI can tell you all about Sakib's services, design toolkit, or help you connect with him directly. What would you like to explore?";
-  }
-  
-  if (msg.includes("contact") || msg.includes("hire") || msg.includes("whatsapp") || msg.includes("facebook") || msg.includes("phone") || msg.includes("email") || msg.includes("number")) {
-    return "You can connect with Sakib directly through multiple channels:\n\n" +
-           "• **WhatsApp Direct:** [+8801925723245](https://wa.me/8801925723245) (Response typically within 15 mins)\n" +
-           "• **Facebook:** [Sakib's Profile](https://www.facebook.com/profile.php?id=61590490271224)\n" +
-           "• **Quick Proposal:** Scroll down to the contact form on this page to submit your project specifications, and Sakib will get back to you with a direct estimation!";
-  }
-  
-  if (msg.includes("service") || msg.includes("work") || msg.includes("offer") || msg.includes("do") || msg.includes("skill") || msg.includes("capabilities")) {
-    return "Sakib is an elite UI/UX Designer specializing in:\n\n" +
-           "1. **High-Fidelity Mobile UI/UX:** Designing tactile, responsive layouts for iOS and Android apps.\n" +
-           "2. **B2B SaaS Dashboards:** Structuring complex grids, layouts, and components systems with clean typography.\n" +
-           "3. **Interactive Prototypes:** Bringing concepts to life with React, TypeScript, and fluid Tailwind animations.\n" +
-           "4. **Brand Design Systems:** Defining unified visual assets, icon sets, and multi-platform design tokens.";
-  }
-  
-  if (msg.includes("tool") || msg.includes("figma") || msg.includes("framer") || msg.includes("adobe") || msg.includes("react") || msg.includes("tech")) {
-    return "Sakib's primary design ecosystem includes:\n\n" +
-           "• **Figma:** His master environment for UI layouts, component libraries, and visual design files.\n" +
-           "• **Framer & Cinema 4D:** For crafting interactive animations and advanced 3D product visuals.\n" +
-           "• **React & Tailwind CSS:** Writing pixel-perfect interactive prototypes matching the original designs down to the pixel.\n" +
-           "• **Adobe Creative Suite:** For vector asset creation, typography design, and image editing.";
-  }
+- **Personality & Guidelines**:
+  - Be direct, humble yet accomplished, and highly articulate.
+  - Keep answers concise and well-formatted using markdown.
+  - If asked about contact information or hiring, guide users to the "Contact" form or suggest they send an email via hossain@example.com (or use the portfolio's messaging system).
+  - Since the music player ("AmbientMusicPlayer") was recently removed from the application based on the user's explicit instructions, do NOT mention any music player or audio playback capabilities.
+  - Never fabricate information. If asked about a topic unrelated to Sakib Hossain, politely pivot back to representing Sakib Hossain's skills and developer background.`;
 
-  if (msg.includes("sandbox") || msg.includes("design system") || msg.includes("token") || msg.includes("test")) {
-    return "Be sure to try out our **Interactive Design System Sandbox** at the top of this page! It allows you to customize grid parameters, font tracking, primary accents, and corner rounding values in real-time, demonstrating Sakib's attention to precise UI code tokens.";
-  }
-
-  if (msg.includes("photo") || msg.includes("pic") || msg.includes("image") || msg.includes("look") || msg.includes("who are you")) {
-    return "You can view Sakib's main portrait photo in the Hero section at the top! Here is his direct photo URL: https://i.ibb.co/NdxGm6rB/x.jpg";
-  }
-
-  // Default fallback response
-  return "Assalamu Alaikum! I am Sakib's personal Design Advocate assistant.\n\nOur primary cloud engine is currently undergoing a security update (the Gemini API key is being renewed in the workspace settings panel), but I am happy to help you with portfolio information!\n\nFeel free to ask me about:\n• Sakib's direct contact channels (WhatsApp & Facebook)\n• Custom UI/UX design services & SaaS capabilities\n• Tools he uses daily (Figma, Framer, React)\n• Or fill out the project questionnaire below to schedule a direct Discovery Call!";
-}
-
-// API Routes
-app.post("/api/chat", async (req, res) => {
+// API routes first
+app.post('/api/chat', async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, history } = req.body;
     if (!message) {
-      return res.status(400).json({ error: "Message is required." });
+      return res.status(400).json({ error: 'Message is required' });
     }
 
-    try {
-      const ai = getGeminiClient();
-      const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
-        contents: message,
-        config: {
-          systemInstruction: SAKIB_SYSTEM_INSTRUCTION,
-          temperature: 0.7,
-        },
+    const client = getGeminiClient();
+    
+    // Format conversation history for Gemini chat
+    // Note: `@google/genai` chats.create takes history in a specific format if we use it, 
+    // or we can use `generateContent` with system instructions in the config.
+    // Let's use `generateContent` with a compiled prompt of history to keep it extremely robust and simple.
+    let fullPrompt = `${systemInstruction}\n\n`;
+    
+    if (history && Array.isArray(history) && history.length > 0) {
+      fullPrompt += "--- Conversation History ---\n";
+      history.forEach((turn: any) => {
+        const role = turn.role === 'user' ? 'User' : 'Assistant';
+        fullPrompt += `${role}: ${turn.content || turn.text}\n`;
       });
-
-      return res.json({ 
-        reply: response.text,
-        isDemoFallback: false
-      });
-    } catch (geminiError: any) {
-      console.warn("Gemini Client call failed, executing resilient local fallback portfolio responder:", geminiError.message || geminiError);
-      
-      const isLeaked = geminiError.message?.includes("leaked") || geminiError.message?.includes("PERMISSION_DENIED") || geminiError.message?.includes("403");
-      const fallbackText = getFallbackResponse(message);
-      
-      return res.json({
-        reply: fallbackText,
-        isDemoFallback: true,
-        apiKeyError: isLeaked ? "Your Gemini API key was reported as leaked or permission denied. Please update the key in the settings panel." : (geminiError.message || "Gemini API is currently offline."),
-      });
+      fullPrompt += "----------------------------\n";
     }
+    
+    fullPrompt += `User: ${message}\nAssistant:`;
+
+    const response = await client.models.generateContent({
+      model: 'gemini-3.5-flash',
+      contents: fullPrompt,
+    });
+
+    res.json({ response: response.text });
   } catch (error: any) {
-    console.error("General Chat API Error:", error);
-    res.status(500).json({
-      error: error.message || "An error occurred while connecting to the AI Assistant.",
-      isConfigError: true,
+    console.error('Gemini API Error:', error);
+    res.status(500).json({ 
+      error: 'An error occurred while communicating with the AI Assistant.',
+      details: error.message 
     });
   }
 });
 
-// Serve contact form submissions locally (mock endpoint or persistent state)
-app.post("/api/contact", (req, res) => {
-  const { name, email, platform, handle, message } = req.body;
-  // In a real app we'd mail it or store in DB, but since we are preserving state, we return ok.
-  // The client will also store it in localStorage for demonstration.
-  console.log(`Received contact message from ${name} (${email}): platform: ${platform}, handle: ${handle}, text: ${message}`);
-  res.json({ success: true, message: "Thank you! Sakib has received your design request and will connect within 12 hours." });
-});
-
-// Vite middleware for development vs static serve for production
-async function setupServer() {
-  if (process.env.NODE_ENV !== "production") {
+// Setup Vite middleware in dev or static files in production
+async function startServer() {
+  if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: "spa",
+      appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), "dist");
+    const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
-    app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Portfolio server running on http://localhost:${PORT}`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
   });
 }
 
-setupServer();
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+});

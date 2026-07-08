@@ -1,6 +1,6 @@
 {
-  "name": "Sakib Hossain - UI/UX Portfolio",
-  "description": "A clean, dynamic, and elegantly animated UI/UX design portfolio for Sakib Hossain, complete with a creative interactive sandbox and personal AI design assistant.",
+  "name": "Sakib Hossain - Creative Developer Portfolio",
+  "description": "A highly polished, responsive, full-stack creative portfolio for Sakib Hossain, featuring categorized skills, interactive project showcards, contact interface, and an AI chat assistant powered by Gemini.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
