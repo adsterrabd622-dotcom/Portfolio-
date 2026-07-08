@@ -7,19 +7,31 @@ const testimonials = [
     name: "তানিয়া সুলতানা",
     role: "গ্রাফিক ডিজাইনার",
     text: "সাকিব ভাইয়ের কাজ সত্যিই অসাধারণ! খুব অল্প সময়ে প্রফেশনাল আউটপুট দিয়েছেন।",
-    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop"
+    avatar: "https://i.ibb.co/Mwbkk40/x.jpg"
   },
   {
     name: "রাহিম আহমেদ",
     role: "কন্টেন্ট ক্রিয়েটর",
     text: "ভিডিও এডিটিংয়ের জন্য সাকিব সেরা। তার ক্রিয়েটিভিটি এবং দ্রুত ডেলিভারি আমাকে মুগ্ধ করেছে।",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop"
+    avatar: "https://i.ibb.co/TMrKFT0p/x.jpg"
   },
   {
     name: "ফারিহা ইসলাম",
     role: "মার্কেটিং স্পেশালিস্ট",
     text: "অসাধারণ এডিটিং এবং চমৎকার কমিউনিকেশন। সামনে আরও প্রজেক্টে তার সাথে কাজ করব।",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop"
+    avatar: "https://i.ibb.co/4gTTdcQ4/x.jpg"
+  },
+  {
+    name: "করিম হাসান",
+    role: "এন্টারপ্রেনার",
+    text: "সাকিব ভাইয়ের কাজে আমি মুগ্ধ। প্রজেক্টের কোয়ালিটি এবং ডেডলাইন মেইনটেইন করাটা দারুণ।",
+    avatar: "https://i.ibb.co/p6RhNMtd/x.jpg"
+  },
+  {
+    name: "সাদিকুর রহমান",
+    role: "ওয়েব ডেভেলপার",
+    text: "আমি সাকিব ভাইয়ের কাজের ভক্ত। তার কাজের মান এবং সৃজনশীলতা অনন্য।",
+    avatar: "https://i.ibb.co/fVz2FZBy/x.jpg"
   }
 ];
 
