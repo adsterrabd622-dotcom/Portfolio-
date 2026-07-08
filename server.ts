@@ -63,32 +63,89 @@ Instructions for behavior:
 6. Keep responses relatively concise, structured, and visually clean (use clear spacing or bullet points).
 `;
 
+// Smart Local Fallback Portfolio Responder (active during API Key issues)
+function getFallbackResponse(userMessage: string): string {
+  const msg = userMessage.toLowerCase();
+  
+  if (msg.includes("hello") || msg.includes("hi") || msg.includes("hey") || msg.includes("assalamu") || msg.includes("how are")) {
+    return "Assalamu Alaikum! I am Sakib's automated portfolio assistant. It looks like our cloud brain is currently undergoing a routine security update (API key renewal in progress), but I am fully equipped to assist you!\n\nI can tell you all about Sakib's services, design toolkit, or help you connect with him directly. What would you like to explore?";
+  }
+  
+  if (msg.includes("contact") || msg.includes("hire") || msg.includes("whatsapp") || msg.includes("facebook") || msg.includes("phone") || msg.includes("email") || msg.includes("number")) {
+    return "You can connect with Sakib directly through multiple channels:\n\n" +
+           "• **WhatsApp Direct:** [+8801925723245](https://wa.me/8801925723245) (Response typically within 15 mins)\n" +
+           "• **Facebook:** [Sakib's Profile](https://www.facebook.com/profile.php?id=61590490271224)\n" +
+           "• **Quick Proposal:** Scroll down to the contact form on this page to submit your project specifications, and Sakib will get back to you with a direct estimation!";
+  }
+  
+  if (msg.includes("service") || msg.includes("work") || msg.includes("offer") || msg.includes("do") || msg.includes("skill") || msg.includes("capabilities")) {
+    return "Sakib is an elite UI/UX Designer specializing in:\n\n" +
+           "1. **High-Fidelity Mobile UI/UX:** Designing tactile, responsive layouts for iOS and Android apps.\n" +
+           "2. **B2B SaaS Dashboards:** Structuring complex grids, layouts, and components systems with clean typography.\n" +
+           "3. **Interactive Prototypes:** Bringing concepts to life with React, TypeScript, and fluid Tailwind animations.\n" +
+           "4. **Brand Design Systems:** Defining unified visual assets, icon sets, and multi-platform design tokens.";
+  }
+  
+  if (msg.includes("tool") || msg.includes("figma") || msg.includes("framer") || msg.includes("adobe") || msg.includes("react") || msg.includes("tech")) {
+    return "Sakib's primary design ecosystem includes:\n\n" +
+           "• **Figma:** His master environment for UI layouts, component libraries, and visual design files.\n" +
+           "• **Framer & Cinema 4D:** For crafting interactive animations and advanced 3D product visuals.\n" +
+           "• **React & Tailwind CSS:** Writing pixel-perfect interactive prototypes matching the original designs down to the pixel.\n" +
+           "• **Adobe Creative Suite:** For vector asset creation, typography design, and image editing.";
+  }
+
+  if (msg.includes("sandbox") || msg.includes("design system") || msg.includes("token") || msg.includes("test")) {
+    return "Be sure to try out our **Interactive Design System Sandbox** at the top of this page! It allows you to customize grid parameters, font tracking, primary accents, and corner rounding values in real-time, demonstrating Sakib's attention to precise UI code tokens.";
+  }
+
+  if (msg.includes("photo") || msg.includes("pic") || msg.includes("image") || msg.includes("look") || msg.includes("who are you")) {
+    return "You can view Sakib's main portrait photo in the Hero section at the top! Here is his direct photo URL: https://i.ibb.co/NdxGm6rB/x.jpg";
+  }
+
+  // Default fallback response
+  return "Assalamu Alaikum! I am Sakib's personal Design Advocate assistant.\n\nOur primary cloud engine is currently undergoing a security update (the Gemini API key is being renewed in the workspace settings panel), but I am happy to help you with portfolio information!\n\nFeel free to ask me about:\n• Sakib's direct contact channels (WhatsApp & Facebook)\n• Custom UI/UX design services & SaaS capabilities\n• Tools he uses daily (Figma, Framer, React)\n• Or fill out the project questionnaire below to schedule a direct Discovery Call!";
+}
+
 // API Routes
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message, history } = req.body;
+    const { message } = req.body;
     if (!message) {
       return res.status(400).json({ error: "Message is required." });
     }
 
-    const ai = getGeminiClient();
+    try {
+      const ai = getGeminiClient();
+      const response = await ai.models.generateContent({
+        model: "gemini-3.5-flash",
+        contents: message,
+        config: {
+          systemInstruction: SAKIB_SYSTEM_INSTRUCTION,
+          temperature: 0.7,
+        },
+      });
 
-    // Map history to the required format if provided, otherwise send plain text with system instruction
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash",
-      contents: message,
-      config: {
-        systemInstruction: SAKIB_SYSTEM_INSTRUCTION,
-        temperature: 0.7,
-      },
-    });
-
-    res.json({ reply: response.text });
+      return res.json({ 
+        reply: response.text,
+        isDemoFallback: false
+      });
+    } catch (geminiError: any) {
+      console.warn("Gemini Client call failed, executing resilient local fallback portfolio responder:", geminiError.message || geminiError);
+      
+      const isLeaked = geminiError.message?.includes("leaked") || geminiError.message?.includes("PERMISSION_DENIED") || geminiError.message?.includes("403");
+      const fallbackText = getFallbackResponse(message);
+      
+      return res.json({
+        reply: fallbackText,
+        isDemoFallback: true,
+        apiKeyError: isLeaked ? "Your Gemini API key was reported as leaked or permission denied. Please update the key in the settings panel." : (geminiError.message || "Gemini API is currently offline."),
+      });
+    }
   } catch (error: any) {
-    console.error("Gemini API Error:", error);
+    console.error("General Chat API Error:", error);
     res.status(500).json({
       error: error.message || "An error occurred while connecting to the AI Assistant.",
-      isConfigError: !process.env.GEMINI_API_KEY,
+      isConfigError: true,
     });
   }
 });

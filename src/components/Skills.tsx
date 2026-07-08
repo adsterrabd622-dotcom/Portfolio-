@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Layers, Lightbulb, Workflow, Cpu, Sliders, MonitorPlay, Code } from "lucide-react";
+import { Layers, Palette, MonitorPlay, Globe2, Cpu, Code } from "lucide-react";
 import { TranslationDict } from "./translations";
 
 interface SkillsProps {
@@ -13,49 +13,51 @@ export default function Skills({ t }: SkillsProps) {
   const capabilities = [
     {
       title: "UI Design & Systems",
-      sub: "Design Systems, Token Specs",
+      sub: "Figma Libraries, Tokens",
       pct: 98,
-      desc: "Creating pixel-perfect layout files, typographic tokens, nested components, and multi-platform design guidelines.",
+      desc: "Creating pixel-perfect layouts, component specifications, typography scales, and responsive design guidelines.",
       icon: Layers,
       color: "from-violet-500 to-indigo-500",
       accent: "#8b5cf6"
     },
     {
-      title: "UX Strategy & Research",
-      sub: "User Personas, Wireframing",
+      title: "Graphic Design",
+      sub: "Branding, Vectors, Posters",
       pct: 95,
-      desc: "Conducting user behavioral analyses, architectural mapping, and creating high-fidelity interactive wireframe guidelines.",
-      icon: Lightbulb,
+      desc: "Conducting vector composition, modern posters, social media banners, and cohesive brand design kits.",
+      icon: Palette,
       color: "from-cyan-500 to-blue-500",
       accent: "#06b6d4"
     },
     {
-      title: "Motion & Interaction",
-      sub: "Micro-animations, Transitions",
+      title: "WordPress & CMS",
+      sub: "Elementor, Woo, Custom Sites",
       pct: 92,
-      desc: "Crafting fluid route transitions, bounce states, spring physics animations, and active state feedback systems.",
-      icon: MonitorPlay,
+      desc: "Building highly optimized, fully responsive WordPress websites using Elementor, WooCommerce, and modern frameworks.",
+      icon: Globe2,
       color: "from-fuchsia-500 to-pink-500",
       accent: "#d946ef"
     },
     {
-      title: "Front-end Prototyping",
-      sub: "React, Tailwind, Express",
-      pct: 90,
-      desc: "Writing clean, production-ready TypeScript code, implementing styling utilizing Tailwind CSS v4, and mocking state handlers.",
-      icon: Code,
+      title: "Video Editing",
+      sub: "Premiere, Audio, Transitions",
+      pct: 88,
+      desc: "Cutting engaging video formats, timeline design, sound mixing, color grading, and short-form social content optimization.",
+      icon: MonitorPlay,
       color: "from-emerald-500 to-teal-500",
       accent: "#10b981"
     }
   ];
 
   const tools = [
-    { name: "Figma", level: "Expert", category: "Design" },
-    { name: "Framer", level: "Advanced", category: "Motion" },
-    { name: "Adobe CC", level: "Expert", category: "Branding" },
-    { name: "Tailwind CSS", level: "Expert", category: "Code" },
-    { name: "React & TS", level: "Advanced", category: "Code" },
-    { name: "Cinema 4D", level: "Intermediate", category: "3D Visuals" },
+    { name: "Figma", level: "Expert", category: "UI/UX" },
+    { name: "WordPress", level: "Expert", category: "Web CMS" },
+    { name: "Elementor Pro", level: "Expert", category: "Builders" },
+    { name: "Adobe Photoshop", level: "Expert", category: "Graphics" },
+    { name: "Adobe Illustrator", level: "Expert", category: "Vectors" },
+    { name: "Adobe Premiere Pro", level: "Advanced", category: "Video Edit" },
+    { name: "Tailwind CSS", level: "Advanced", category: "Code" },
+    { name: "React & TS", level: "Intermediate", category: "Code" },
   ];
 
   return (

@@ -24,6 +24,7 @@ export default function AiAssistant({ t }: AiAssistantProps) {
   const [input, setInput] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [configError, setConfigError] = useState<string | null>(null);
+  const [apiWarning, setApiWarning] = useState<string | null>(null);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -59,6 +60,12 @@ export default function AiAssistant({ t }: AiAssistantProps) {
 
       if (!response.ok) {
         throw new Error(data.error || "An unexpected error occurred.");
+      }
+
+      if (data.isDemoFallback) {
+        setApiWarning(data.apiKeyError || "Active: Smart Fallback Responder");
+      } else {
+        setApiWarning(null);
       }
 
       const assistantMsg: Message = {
@@ -157,6 +164,19 @@ export default function AiAssistant({ t }: AiAssistantProps) {
                   <div className="font-display font-bold text-xs text-red-200">AI Service Alert</div>
                   <p className="font-sans text-2xs text-red-300 mt-1">
                     Failed to request response from portfolio backend. Please verify your <code className="bg-black/30 px-1 py-0.5 rounded font-mono font-bold">GEMINI_API_KEY</code> environment secret inside AI Studio settings panel.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* API Warning for leaked or offline keys */}
+            {apiWarning && (
+              <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl text-left flex items-start gap-3">
+                <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-display font-bold text-xs text-amber-200">System Advisory: Gemini Key Status</div>
+                  <p className="font-sans text-2xs text-amber-300 mt-1">
+                    {apiWarning} A smart local portfolio fallback has been automatically engaged so that clients can still query details, check project channels, and connect with Sakib.
                   </p>
                 </div>
               </div>
