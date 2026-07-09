@@ -9,7 +9,7 @@ interface HeroProps {
 
 export default function Hero({ onExploreSkills, onOpenChat }: HeroProps) {
   return (
-    <section id="home" className="relative min-h-screen flex flex-col justify-center bg-[#f4f7fb] dark:bg-[#050505] pt-20 md:pt-40 pb-4 md:pb-12 overflow-hidden transition-colors duration-300">
+    <section id="home" className="relative min-h-screen flex flex-col justify-center bg-[#f4f7fb] dark:bg-[#050505] pt-28 md:pt-36 pb-4 md:pb-12 overflow-hidden transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 md:px-12 w-full flex flex-col md:flex-row items-center gap-2 md:gap-12">
         {/* Left Text Content */}
         <div className="w-full md:w-1/2 flex flex-col items-center text-center md:items-start md:text-left z-10">
@@ -55,7 +55,7 @@ export default function Hero({ onExploreSkills, onOpenChat }: HeroProps) {
         </div>
 
         {/* Right Image Content */}
-        <div className="w-full md:w-1/2 relative mt-16 md:mt-40 flex flex-col items-center gap-8">
+        <div className="w-full md:w-1/2 relative mt-20 md:mt-32 flex justify-center translate-y-6 md:translate-y-12">
            <div className="relative w-full max-w-[260px] sm:max-w-[320px] md:max-w-[420px] aspect-square">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.9, y: 30 }}
@@ -138,31 +138,33 @@ export default function Hero({ onExploreSkills, onOpenChat }: HeroProps) {
                  </svg>
               </motion.div>
            </div>
-           
-           {/* Education Section */}
+        </div>
+      </div>
+      
+      {/* Education Section - Moved outside to be full-width-ish row */}
+      <div className="max-w-7xl mx-auto px-6 md:px-12 w-full mt-12 md:mt-20 flex justify-center">
            <motion.div 
              initial={{ opacity: 0, y: 20 }}
              animate={{ opacity: 1, y: 0 }}
              transition={{ duration: 0.8, delay: 0.5 }}
-             className="w-full max-w-sm bg-white/50 dark:bg-zinc-900/50 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-lg border border-white/50 dark:border-zinc-800 mt-8 md:mt-12"
+             className="w-full max-w-lg bg-white/50 dark:bg-zinc-900/50 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-lg border border-white/50 dark:border-zinc-800"
            >
-              <h3 className="text-lg md:text-xl font-bold text-[#022c4a] dark:text-white mb-4 md:mb-6 font-bengali flex items-center gap-2">🏫 শিক্ষাগত যোগ্যতা</h3>
-              <div className="space-y-3 md:space-y-4">
+              <h3 className="text-xl md:text-2xl font-bold text-[#022c4a] dark:text-white mb-6 md:mb-8 font-bengali flex items-center justify-center gap-2">🏫 শিক্ষাগত যোগ্যতা</h3>
+              <div className="grid md:grid-cols-1 gap-6">
                 <div>
                    <h4 className="font-bold text-zinc-900 dark:text-white font-bengali">🎓 স্নাতক (চলমান)</h4>
-                   <p className="text-sm text-zinc-600 dark:text-zinc-400 font-bengali">বিবিএ (ম্যানেজমেন্ট বিভাগ) — বর্তমানে ২য় বর্ষে অধ্যয়নরত।</p>
+                   <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-400 font-bengali">বিবিএ (ম্যানেজমেন্ট বিভাগ) — বর্তমানে ২য় বর্ষে অধ্যয়নরত।</p>
                 </div>
                 <div>
                    <h4 className="font-bold text-zinc-900 dark:text-white font-bengali">🏫 উচ্চ মাধ্যমিক (HSC)</h4>
-                   <p className="text-sm text-zinc-600 dark:text-zinc-400 font-bengali">গফরগাঁও সরকারি কলেজ, গফরগাঁও, ময়মনসিংহ।</p>
+                   <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-400 font-bengali">গফরগাঁও সরকারি কলেজ, গফরগাঁও, ময়মনসিংহ।</p>
                 </div>
                 <div>
                    <h4 className="font-bold text-zinc-900 dark:text-white font-bengali">🏫 মাধ্যমিক (SSC)</h4>
-                   <p className="text-sm text-zinc-600 dark:text-zinc-400 font-bengali">রোস্তম আলী গোলন্দাজ স্কুল, গফরগাঁও, ময়মনসিংহ।</p>
+                   <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-400 font-bengali">রোস্তম আলী গোলন্দাজ স্কুল, গফরগাঁও, ময়মনসিংহ।</p>
                 </div>
               </div>
            </motion.div>
-        </div>
       </div>
     </section>
   );
