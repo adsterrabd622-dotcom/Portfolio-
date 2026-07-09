@@ -9,7 +9,7 @@ interface HeroProps {
 
 export default function Hero({ onExploreSkills, onOpenChat }: HeroProps) {
   return (
-    <section id="home" className="relative min-h-screen flex flex-col justify-center bg-[#f4f7fb] dark:bg-[#050505] pt-20 md:pt-28 pb-4 md:pb-12 overflow-hidden transition-colors duration-300">
+    <section id="home" className="relative min-h-screen flex flex-col justify-center bg-[#f4f7fb] dark:bg-[#050505] pt-28 md:pt-40 pb-4 md:pb-12 overflow-hidden transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 md:px-12 w-full flex flex-col md:flex-row items-center gap-2 md:gap-12">
         {/* Left Text Content */}
         <div className="w-full md:w-1/2 flex flex-col items-center text-center md:items-start md:text-left z-10">
@@ -36,7 +36,7 @@ export default function Hero({ onExploreSkills, onOpenChat }: HeroProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            আমি একজন প্রফেশনাল ফ্রিল্যান্সার। আমি ওয়ার্ডপ্রেস, এলিমেন্টর, ফেসবুক অ্যাডস, ফটোশপ এবং ভিডিও এডিটিং এ দক্ষ। আপনার ব্যবসাকে অনলাইনে প্রসারিত করতে আমি সাহায্য করতে পারি।
+            ময়মনসিংহ জেলার গফরগাঁও উপজেলার বাসিন্দা। বর্তমানে ম্যানেজমেন্ট বিভাগে বিবিএ (২য় বর্ষ) অধ্যয়ন করছি। নতুন কিছু শেখা, নিজের দক্ষতা বৃদ্ধি করা এবং প্রযুক্তি ও সৃজনশীল কাজের মাধ্যমে ভবিষ্যতে একজন সফল পেশাজীবী হিসেবে নিজেকে গড়ে তোলাই আমার লক্ষ্য।
           </motion.p>
           <motion.div
             className="flex flex-wrap items-center justify-center md:justify-start gap-3 md:gap-4 w-full"
@@ -55,7 +55,7 @@ export default function Hero({ onExploreSkills, onOpenChat }: HeroProps) {
         </div>
 
         {/* Right Image Content */}
-        <div className="w-full md:w-1/2 relative mt-20 md:mt-32 flex justify-center translate-y-6 md:translate-y-12">
+        <div className="w-full md:w-1/2 relative mt-28 md:mt-40 flex flex-col items-center gap-8">
            <div className="relative w-full max-w-[260px] sm:max-w-[320px] md:max-w-[420px] aspect-square">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.9, y: 30 }}
@@ -137,8 +137,31 @@ export default function Hero({ onExploreSkills, onOpenChat }: HeroProps) {
                    <path d="M 31.056 4.979 V 0.215 l -5.73 3.008 v -0.178 C 25.326 1.146 23.965 0 21.994 0 H 3.831 C 1.755 0 0.5 1.146 0.5 3.045 v 4.8 L 8.523 12 L 0.5 16.191 v 4.8 C 0.5 22.854 1.755 24 3.831 24 h 18.162 c 1.97 0 3.33 -1.146 3.33 -3.009 v -0.25 l 5.731 3.044 V 18.95 L 17.73 12 l 13.327 -7.021 Z M 13.11 14.363 l 9.852 5.16 H 3.22 l 9.888 -5.16 Z m 9.78 -9.885 L 13.109 9.6 L 3.222 4.478 h 19.666 Z" />
                  </svg>
               </motion.div>
-
            </div>
+           
+           {/* Education Section */}
+           <motion.div 
+             initial={{ opacity: 0, y: 20 }}
+             animate={{ opacity: 1, y: 0 }}
+             transition={{ duration: 0.8, delay: 0.5 }}
+             className="w-full max-w-sm bg-white/50 dark:bg-zinc-900/50 backdrop-blur-md p-6 rounded-3xl shadow-lg border border-white/50 dark:border-zinc-800 mt-12"
+           >
+              <h3 className="text-xl font-bold text-[#022c4a] dark:text-white mb-6 font-bengali flex items-center gap-2">🏫 শিক্ষাগত যোগ্যতা</h3>
+              <div className="space-y-4">
+                <div>
+                   <h4 className="font-bold text-zinc-900 dark:text-white font-bengali">🎓 স্নাতক (চলমান)</h4>
+                   <p className="text-sm text-zinc-600 dark:text-zinc-400 font-bengali">বিবিএ (ম্যানেজমেন্ট বিভাগ) — বর্তমানে ২য় বর্ষে অধ্যয়নরত।</p>
+                </div>
+                <div>
+                   <h4 className="font-bold text-zinc-900 dark:text-white font-bengali">🏫 উচ্চ মাধ্যমিক (HSC)</h4>
+                   <p className="text-sm text-zinc-600 dark:text-zinc-400 font-bengali">গফরগাঁও সরকারি কলেজ, গফরগাঁও, ময়মনসিংহ।</p>
+                </div>
+                <div>
+                   <h4 className="font-bold text-zinc-900 dark:text-white font-bengali">🏫 মাধ্যমিক (SSC)</h4>
+                   <p className="text-sm text-zinc-600 dark:text-zinc-400 font-bengali">রোস্তম আলী গোলন্দাজ স্কুল, গফরগাঁও, ময়মনসিংহ।</p>
+                </div>
+              </div>
+           </motion.div>
         </div>
       </div>
     </section>
